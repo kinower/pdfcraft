@@ -85,8 +85,19 @@ pub(crate) fn show(app: &mut PdfCraftApp, ui: &mut Ui) {
     IconButton::command(IconId::new("rotate_cw"), "view.rotate.cw").show(ui);
 
     // The rows' marks come from the commands' checked state (the catalog), not from here.
-    let display_icon = if view.view.display == PageDisplay::Single { "file-text" } else { "columns-2" };
-    let display = IconButton::new(IconId::new(display_icon)).label("Page display").popup(PopupKind::Menu).show(ui);
+    let (layout_icon, layout_tip, layout_command) = if view.view.display == PageDisplay::Single {
+        ("file-text", tl!("Two-page view"), "view.layout.two_up")
+    } else {
+        ("columns-2", tl!("Single page"), "view.layout.single")
+    };
+    let (scroll_icon, scroll_tip) = if view.view.continuous {
+        ("scroll-continuous", tl!("Turn off continuous scrolling"))
+    } else {
+        ("scroll-normal", tl!("Turn on continuous scrolling"))
+    };
+    let layout_clicked = IconButton::new(IconId::new(layout_icon)).label(layout_tip).show(ui).clicked();
+    let scroll_clicked = IconButton::new(IconId::new(scroll_icon)).label(scroll_tip).show(ui).clicked();
+    let display = IconButton::new(IconId::new("settings")).label(tl!("Page display")).popup(PopupKind::Menu).show(ui);
     Menu::new("Page display").opened_by(&display.response, Trigger::Press).show(ui, |ui, _| {
         for command in [
             "view.layout.single",
@@ -110,5 +121,11 @@ pub(crate) fn show(app: &mut PdfCraftApp, ui: &mut Ui) {
         IconButton::command(IconId::new("panel_left"), "view.rail.left").show(ui);
     } else {
         IconButton::command(IconId::new("panel_right"), "view.rail.right").show(ui);
+    }
+    if layout_clicked {
+        app.execute(ui.ctx(), layout_command);
+    }
+    if scroll_clicked {
+        app.execute(ui.ctx(), "view.continuous");
     }
 }

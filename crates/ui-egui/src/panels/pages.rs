@@ -99,6 +99,15 @@ pub(super) fn body(app: &mut PdfCraftApp, ui: &mut egui::Ui) -> PanelResult {
 
     if let Some(page) = target {
         let menu = Menu::context(tl!("Pages"), &output.response).show(ui, |ui, _| {
+            for (label, degrees) in [(tl!("Rotate right"), 90), (tl!("Rotate left"), -90)] {
+                if MenuItem::new(label).enabled(editable).show(ui).ran {
+                    let mut pages = view.target_pages();
+                    if !pages.contains(&page) {
+                        pages = vec![page];
+                    }
+                    result.edit = Some(pdfcraft_engine::Edit::RotatePages { pages, degrees });
+                }
+            }
             if MenuItem::new(tl!("Extract pages")).show(ui).ran {
                 view.pending_action = Some(crate::canvas::ViewAction::Extract);
             }

@@ -18,6 +18,8 @@ macro_rules! icon {
 
 /// The documents, named as the engine's icon strings and `CommentTool::icon` name them.
 const ICONS: &[(&str, &[u8])] = &[
+    icon!("scroll-continuous"),
+    icon!("scroll-normal"),
     icon!("a-large-small"),
     icon!("accessibility"),
     icon!("arrow-up-right"),
