@@ -1241,7 +1241,9 @@ fn rail_layout_button_alternates_without_a_menu() {
     let before = h.state().session.get(h.state().views[0].id).unwrap().bytes.clone();
     let mut button_rect = None;
     for continuous in [false, true] {
+        ok(&mut h, &c, "ui.set", json!({"key": "layout", "value": "single"}));
         ok(&mut h, &c, "ui.set", json!({"key": "continuous", "value": if continuous { "on" } else { "off" }}));
+        settle(&mut h);
         for (label, previous_label, layout) in [
             ("Two-page view", "Single page", PageDisplay::TwoUp),
             ("Single page", "Two-page view", PageDisplay::Single),
@@ -1259,6 +1261,7 @@ fn rail_layout_button_alternates_without_a_menu() {
             let previous = ok(&mut h, &c, "ui.inspect", json!({"query": previous_label}));
             assert!(!previous["widgets"].as_array().unwrap().iter().any(|w| w["label"] == previous_label && w["clickable"] == true));
             ok(&mut h, &c, "ui.click", json!({"label": label}));
+            settle(&mut h);
             assert_eq!(h.state().views[0].view.display, layout);
             assert_eq!(h.state().views[0].view.continuous, continuous);
         }
@@ -1274,6 +1277,8 @@ fn rail_continuous_button_toggles_without_changing_page_layout_or_document() {
     let before = h.state().session.get(h.state().views[0].id).unwrap().bytes.clone();
     for layout in ["single", "two-page"] {
         ok(&mut h, &c, "ui.set", json!({"key": "layout", "value": layout}));
+        ok(&mut h, &c, "ui.set", json!({"key": "continuous", "value": "off"}));
+        settle(&mut h);
         let base_layout = h.state().views[0].view.display;
         for expected in [true, false, true, false] {
             // The label names what a click selects, so it tells the current mode without the icon.
@@ -1285,6 +1290,7 @@ fn rail_continuous_button_toggles_without_changing_page_layout_or_document() {
             let shown = ok(&mut h, &c, "ui.inspect", json!({"query": other}));
             assert!(!shown["widgets"].as_array().unwrap().iter().any(|w| w["label"] == other && w["clickable"] == true));
             ok(&mut h, &c, "ui.click", json!({"label": label}));
+            settle(&mut h);
             assert_eq!(h.state().views[0].view.continuous, expected);
             assert_eq!(h.state().views[0].view.display, base_layout);
         }

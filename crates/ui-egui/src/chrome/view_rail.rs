@@ -66,10 +66,26 @@ pub(crate) fn show(app: &mut PdfCraftApp, ui: &mut Ui) {
     let of = crate::i18n::fmt(crate::i18n::t("Page {p} of {n}"), &[("p", &shown.to_string()), ("n", &page_count.to_string())]);
     Text::new(super::page_position(current, page_count, label)).role(TypeRole::Caption).tooltip(of).show(ui);
 
-    IconButton::command(IconId::new("chevron_left"), "view.previous_view").show(ui);
-    IconButton::command(IconId::new("chevron_right"), "view.next_view").show(ui);
-    IconButton::command(IconId::new("chevron_up"), "view.previous_page").show(ui);
-    IconButton::command(IconId::new("chevron_down"), "view.next_page").show(ui);
+    let compact = ui.ctx().content_rect().height() < 650.0;
+    for pair in [
+        [("chevron_left", "view.previous_view"), ("chevron_right", "view.next_view")],
+        [("chevron_up", "view.previous_page"), ("chevron_down", "view.next_page")],
+    ] {
+        if compact {
+            // Reserve room for the panel list above this fixed footer in short windows.
+            let side = ui.available_width() / 2.0;
+            let (row, _) = ui.allocate_exact_size(egui::vec2(side * 2.0, side), egui::Sense::hover());
+            for (i, (icon, command)) in pair.into_iter().enumerate() {
+                let min = row.min + egui::vec2(i as f32 * side, 0.0);
+                let rect = egui::Rect::from_min_size(min, egui::vec2(side, side));
+                IconButton::command(IconId::new(icon), command).show_at(ui, rect);
+            }
+        } else {
+            for (icon, command) in pair {
+                IconButton::command(IconId::new(icon), command).show(ui);
+            }
+        }
+    }
 
     // The percent suffix and three digits need the rail's full width, not an icon button's width.
     let zoom_size = egui::vec2(ui.available_width(), field_size.y);
@@ -95,8 +111,8 @@ pub(crate) fn show(app: &mut PdfCraftApp, ui: &mut Ui) {
     } else {
         ("scroll-normal", tl!("Turn on continuous scrolling"))
     };
-    let layout_clicked = IconButton::new(IconId::new(layout_icon)).label(layout_tip).show(ui).clicked();
-    let scroll_clicked = IconButton::new(IconId::new(scroll_icon)).label(scroll_tip).show(ui).clicked();
+    let layout_clicked = IconButton::new(IconId::new(layout_icon)).label(layout_tip).tooltip(layout_tip).show(ui).clicked();
+    let scroll_clicked = IconButton::new(IconId::new(scroll_icon)).label(scroll_tip).tooltip(scroll_tip).show(ui).clicked();
     let display = IconButton::new(IconId::new("settings")).label(tl!("Page display")).popup(PopupKind::Menu).show(ui);
     Menu::new("Page display").opened_by(&display.response, Trigger::Press).show(ui, |ui, _| {
         for command in [
